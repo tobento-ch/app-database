@@ -20,7 +20,6 @@ Database support for the app.
         - [Create Migration Seeder](#create-migration-seeder)
         - [Seeder Resources](#seeder-resources)
         - [App Migration Seeder Example](#app-migration-seeder-example)
-    - [Repository](#repository)
 - [Credits](#credits)
 ___
 
@@ -34,7 +33,7 @@ composer require tobento/app-database
 
 ## Requirements
 
-- PHP 8.0 or greater
+- PHP 8.4 or greater
 
 # Documentation
 
@@ -174,7 +173,7 @@ use Tobento\Service\Database\Processor\ProcessorInterface;
 use Tobento\Service\Storage\StorageInterface;
 
 // Create the app
-$app = (new AppFactory())->createApp();
+$app = new AppFactory()->createApp();
 
 // Add directories:
 $app->dirs()
@@ -322,7 +321,7 @@ class DbMigrations extends DatabaseMigration
     }
 }
 
-$app = (new AppFactory())->createApp();
+$app = new AppFactory()->createApp();
 
 // Add directories:
 $app->dirs()
@@ -372,7 +371,7 @@ use Tobento\App\AppFactory;
 use Tobento\Service\Seeder\SeedInterface;
 
 // Create the app
-$app = (new AppFactory())->createApp();
+$app = new AppFactory()->createApp();
 
 // Adding boots
 $app->boot(\Tobento\App\Database\Boot\Seeding::class);
@@ -460,7 +459,7 @@ use Tobento\Service\Seeder\SeedInterface;
 use Tobento\Service\Seeder\Resource;
 
 // Create the app
-$app = (new AppFactory())->createApp();
+$app = new AppFactory()->createApp();
 
 // Adding boots
 $app->boot(\Tobento\App\Database\Boot\Seeding::class);
@@ -574,7 +573,7 @@ class DbMigrationsSeeder extends DatabaseMigrationSeeder
     }
 }
 
-$app = (new AppFactory())->createApp();
+$app = new AppFactory()->createApp();
 
 // Add directories:
 $app->dirs()
@@ -604,10 +603,6 @@ var_dump($emailsToNames);
 // Run the app:
 $app->run();
 ```
-
-## Repository
-
-In progress...
 
 # Credits
 
