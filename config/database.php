@@ -33,7 +33,7 @@ return [
     */
 
     'defaults' => [
-        'pdo' => 'mysql',
+        'pdo' => 'sqlite',
         'storage' => 'file',
     ],
     
@@ -47,6 +47,26 @@ return [
     */
     
     'databases' => [
+        
+        'sqlite' => [
+            'factory' => \Tobento\Service\Database\PdoDatabaseFactory::class,
+            'config' => [
+                'dsn' => 'sqlite:'.directory('app').'storage/database/database.sqlite',
+                'charset' => 'utf8mb4',
+                'options' => [
+                    \PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION,
+                    \PDO::ATTR_EMULATE_PREPARES => false,
+                ],
+            ],
+        ],
+        
+        'sqlite-storage' => [
+            'factory' => \Tobento\Service\Database\Storage\StorageDatabaseFactory::class,
+            'config' => [
+                'storage' => \Tobento\Service\Storage\PdoSqliteStorage::class,
+                'database' => 'sqlite',
+            ],
+        ],
         
         'mysql' => [
             'factory' => \Tobento\Service\Database\PdoDatabaseFactory::class,
@@ -65,19 +85,19 @@ return [
             ],
         ],
         
-        'file' => [
-            'factory' => \Tobento\Service\Database\Storage\StorageDatabaseFactory::class,
-            'config' => [
-                'storage' => Tobento\Service\Storage\JsonFileStorage::class,
-                'dir' => directory('app').'storage/database/file/',
-            ],
-        ],
-        
         'mysql-storage' => [
             'factory' => \Tobento\Service\Database\Storage\StorageDatabaseFactory::class,
             'config' => [
                 'storage' => \Tobento\Service\Storage\PdoMySqlStorage::class,
                 'database' => 'mysql',
+            ],
+        ],
+        
+        'file' => [
+            'factory' => \Tobento\Service\Database\Storage\StorageDatabaseFactory::class,
+            'config' => [
+                'storage' => Tobento\Service\Storage\JsonFileStorage::class,
+                'dir' => directory('app').'storage/database/file/',
             ],
         ],
        
@@ -95,6 +115,8 @@ return [
     'processors' => [
         // Processor for MySql and MariaDb:
         \Tobento\Service\Database\Processor\PdoMySqlProcessor::class,
+        
+        \Tobento\Service\Database\Processor\PdoSqliteProcessor::class,
         
         \Tobento\Service\Database\Storage\StorageDatabaseProcessor::class,
     ],
