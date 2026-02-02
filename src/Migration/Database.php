@@ -13,16 +13,15 @@ declare(strict_types=1);
 
 namespace Tobento\App\Database\Migration;
 
-use Tobento\Service\Migration\MigrationInterface;
-use Tobento\Service\Migration\ActionsInterface;
-use Tobento\Service\Migration\Actions;
+use Tobento\Service\Dir\DirsInterface;
+use Tobento\Service\Filesystem\Dir;
+use Tobento\Service\Migration\Action\CallableAction;
 use Tobento\Service\Migration\Action\FilesCopy;
 use Tobento\Service\Migration\Action\FilesDelete;
-use Tobento\Service\Dir\DirsInterface;
+use Tobento\Service\Migration\Actions;
+use Tobento\Service\Migration\ActionsInterface;
+use Tobento\Service\Migration\MigrationInterface;
 
-/**
- * Database
- */
 class Database implements MigrationInterface
 {
     /**
@@ -52,7 +51,7 @@ class Database implements MigrationInterface
      */
     public function description(): string
     {
-        return 'Database config files.';
+        return 'Database config files and database directory.';
     }
         
     /**
@@ -63,6 +62,18 @@ class Database implements MigrationInterface
     public function install(): ActionsInterface
     {
         return new Actions(
+            new CallableAction(
+                callable: function() {
+                    new Dir()->create(
+                        directory: $this->dirs->get('app').'storage/database/',
+                        mode: 0755,
+                        recursive: true,
+                    );
+                },
+                type: 'dirs',
+                name: 'Database directory',
+                description: 'Create database directory.',
+            ),
             new FilesCopy(
                 files: $this->files,
                 type: 'config',
