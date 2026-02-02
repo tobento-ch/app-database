@@ -95,4 +95,26 @@ class DatabaseTest extends TestCase
             $app->get(DatabasesInterface::class)->default('storage')
         );
     }
+    
+    public function testDatabases()
+    {
+        $app = $this->createApp();
+        $app->boot(Database::class);
+        $app->booting();
+        
+        $this->assertInstanceof(
+            PdoDatabaseInterface::class,
+            $app->get(DatabasesInterface::class)->get('sqlite')
+        );
+        
+        $this->assertInstanceof(
+            StorageDatabaseInterface::class,
+            $app->get(DatabasesInterface::class)->get('sqlite-storage')
+        );
+        
+        $this->assertInstanceof(
+            StorageDatabaseInterface::class,
+            $app->get(DatabasesInterface::class)->get('file')
+        );
+    }
 }
