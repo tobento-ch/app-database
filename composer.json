@@ -1,6 +1,6 @@
 {
     "name": "tobento/app-database",
-    "version": "2.0.1",
+    "version": "2.0.2",
     "type": "library",
     "description": "App database support.",
     "keywords": [
@@ -29,7 +29,8 @@
         "tobento/service-storage": "^2.0",
         "tobento/service-database-storage": "^2.0",
         "tobento/service-seeder": "^2.0",
-        "tobento/service-dir": "^2.0"
+        "tobento/service-dir": "^2.0",
+        "symfony/process": "^7.3"
     },  
     "require-dev": {
         "phpunit/phpunit": "^12.3",
