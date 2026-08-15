@@ -49,14 +49,23 @@ return [
     'databases' => [
         
         'sqlite' => [
-            'factory' => \Tobento\Service\Database\PdoDatabaseFactory::class,
+            'factory' => \Tobento\App\Database\SqlitePdoDatabaseFactory::class,
             'config' => [
                 'dsn' => 'sqlite:'.directory('app').'storage/database/database.sqlite',
-                'charset' => 'utf8mb4',
                 'options' => [
                     \PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION,
                     \PDO::ATTR_EMULATE_PREPARES => false,
                 ],
+                // If true (default), applies WAL journal mode, synchronous=NORMAL,
+                // and a busy_timeout (see 'pragma_busy_timeout' below) on every
+                // connection to prevent "database is locked" errors under
+                // concurrent access. Set to false to skip (e.g. for single-process
+                // or in-memory databases).
+                'pragma' => true,
+
+                // Busy timeout in milliseconds, only used when 'pragma' is true.
+                // Defaults to 5000 (5 seconds) if omitted.
+                //'pragma_busy_timeout' => 5000,
             ],
         ],
         
