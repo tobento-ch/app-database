@@ -20,6 +20,7 @@ Database support for the app.
         - [Create Migration Seeder](#create-migration-seeder)
         - [Seeder Resources](#seeder-resources)
         - [App Migration Seeder Example](#app-migration-seeder-example)
+    - [Dumper](#dumper)
 - [Credits](#credits)
 ___
 
@@ -52,6 +53,46 @@ The database boot does the following:
 * Binds PdoDatabaseInterface to the app container using the default pdo database
 * Binds PDO to the app container for autowiring by using the default pdo database
 * Binds StorageInterface to the app container.
+
+```php
+use Tobento\App\AppFactory;
+use Tobento\Service\Database\Dumper\DatabaseDumpersInterface;
+use Tobento\Service\Database\DatabasesInterface;
+use Tobento\Service\Database\PdoDatabaseInterface;
+use Tobento\Service\Database\Processor\ProcessorInterface;
+use Tobento\Service\Storage\StorageInterface;
+
+// Create the app
+$app = new AppFactory()->createApp();
+
+// Add directories:
+$app->dirs()
+    ->dir(realpath(__DIR__.'/../'), 'root')
+    ->dir(realpath(__DIR__.'/app/'), 'app')
+    ->dir($app->dir('app').'config', 'config', group: 'config');
+
+// Adding boots
+$app->boot(\Tobento\App\Database\Boot\Database::class);
+$app->booting();
+
+// Databases:
+$databases = $app->get(DatabasesInterface::class);
+
+// Default Pdo Database:
+$database = $app->get(PdoDatabaseInterface::class);
+
+// Default Storage:
+$storage = $app->get(StorageInterface::class);
+
+// Processor for migration:
+$processor = $app->get(ProcessorInterface::class);
+
+// Dumpers:
+$dumpers = $app->get(DatabaseDumpersInterface::class);
+
+// Run the app
+$app->run();
+```
 
 ### Database Config
 
@@ -98,14 +139,15 @@ return [
     'databases' => [
         
         'sqlite' => [
-            'factory' => \Tobento\Service\Database\PdoDatabaseFactory::class,
+            'factory' => \Tobento\App\Database\SqlitePdoDatabaseFactory::class,
             'config' => [
                 'dsn' => 'sqlite:'.directory('app').'storage/database/database.sqlite',
-                'charset' => 'utf8mb4',
                 'options' => [
                     \PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION,
                     \PDO::ATTR_EMULATE_PREPARES => false,
                 ],
+                'pragma' => true,
+                //'pragma_busy_timeout' => 5000,
             ],
         ],
         
@@ -188,24 +230,10 @@ Check out the [**Storage Service - Storages**](https://github.com/tobento-ch/ser
 You may access the default databases by the app:
 
 ```php
-use Tobento\App\AppFactory;
 use Tobento\Service\Database\DatabasesInterface;
 use Tobento\Service\Database\PdoDatabaseInterface;
 use Tobento\Service\Database\Processor\ProcessorInterface;
 use Tobento\Service\Storage\StorageInterface;
-
-// Create the app
-$app = new AppFactory()->createApp();
-
-// Add directories:
-$app->dirs()
-    ->dir(realpath(__DIR__.'/../'), 'root')
-    ->dir(realpath(__DIR__.'/app/'), 'app')
-    ->dir($app->dir('app').'config', 'config', group: 'config');
-
-// Adding boots
-$app->boot(\Tobento\App\Database\Boot\Database::class);
-$app->booting();
 
 // Databases:
 $databases = $app->get(DatabasesInterface::class);
@@ -218,9 +246,6 @@ $storage = $app->get(StorageInterface::class);
 
 // Processor for migration:
 $processor = $app->get(ProcessorInterface::class);
-
-// Run the app
-$app->run();
 ```
 
 Check out the [**Database Service - Databases**](https://github.com/tobento-ch/service-database#databases) to learn more about the usage of the ```DatabasesInterface::class```.
@@ -625,6 +650,36 @@ var_dump($emailsToNames);
 // Run the app:
 $app->run();
 ```
+
+## Dumper
+
+You may fetch database dumpers from the application using the `DatabaseDumpersInterface`.
+Dumpers allow you to export and restore database contents, and are created automatically
+from your `database.php` configuration.  
+Currently, MySQL databases are supported using the native `mysqldump` and `mysql` binaries.
+
+```php
+use Tobento\Service\Database\Dumper\DatabaseDumpersInterface;
+use Tobento\Service\Database\Dumper\MySqlDatabaseDumper;
+
+$dumpers = $app->get(DatabaseDumpersInterface::class);
+
+// resolve dumper lazily
+$dumper = $dumpers->get('mysql');
+
+var_dump($dumper instanceof MySqlDatabaseDumper);
+// bool(true)
+
+// dump selected tables
+$stream = fopen('backup.sql', 'w+');
+$dumper->dump(['users'], $stream);
+
+// restore from dump
+$stream = fopen('backup.sql', 'r');
+$dumper->restore($stream);
+```
+
+See the [Service Database - Dumper](https://github.com/tobento-ch/service-database#dumper) section for more info.
 
 # Credits
 
