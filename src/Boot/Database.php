@@ -20,6 +20,7 @@ use Tobento\App\Migration\Boot\Migration;
 use Tobento\Service\Database\DatabasesInterface;
 use Tobento\Service\Database\Databases;
 use Tobento\Service\Database\DatabaseInterface;
+use Tobento\Service\Database\Dumper;
 use Tobento\Service\Database\PdoDatabaseInterface;
 use Tobento\Service\Database\DatabaseFactoryInterface;
 use Tobento\Service\Database\Processor\ProcessorInterface;
@@ -142,6 +143,54 @@ class Database extends Boot
             }
             
             return new Processors(...$processors);
+        });
+        
+        // Database Dumpers implementation:
+        $this->app->set(
+            Dumper\DatabaseDumpersInterface::class,
+            function(Config $config): Dumper\DatabaseDumpersInterface {
+
+            // Load the database configuration without storing it:
+            $cfg = $config->load(file: 'database.php');
+
+            $dumpers = [];
+
+            foreach ($cfg['databases'] ?? [] as $name => $params) {
+
+                // We need the database config to build the dumper
+                $dbConfig = $params['config'] ?? [];
+                
+                $driver = $dbConfig['driver'] ?? null;
+                
+                if (!in_array($driver, ['mysql'])) {
+                    continue;
+                }
+                
+                // Lazy dumper creation
+                $dumpers[$name] = function() use ($name, $dbConfig) {
+
+                    $driver = $dbConfig['driver'] ?? 'mysql';
+
+                    if ($driver === 'mysql') {
+                        return new Dumper\MySqlDatabaseDumper(
+                            name: $name,
+                            database: $dbConfig['database'] ?? '',
+                            host: $dbConfig['host'] ?? '127.0.0.1',
+                            user: $dbConfig['username'] ?? '',
+                            password: $dbConfig['password'] ?? '',
+                            port: $dbConfig['port'] ?? null,
+                            socket: $dbConfig['socket'] ?? null,
+                        );
+                    }
+
+                    throw new \RuntimeException(sprintf('No dumper available for database %s', $name));
+                };
+            }
+
+            return new Dumper\LazyDatabaseDumpers(
+                container: $this->app->container(),
+                dumpers: $dumpers,
+            );
         });
     }
 }
