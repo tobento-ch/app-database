@@ -18,6 +18,7 @@ use Tobento\App\AppFactory;
 use Tobento\App\AppInterface;
 use Tobento\App\Database\Boot\Database;
 use Tobento\Service\Database\DatabasesInterface;
+use Tobento\Service\Database\Dumper;
 use Tobento\Service\Database\PdoDatabaseInterface;
 use Tobento\Service\Database\Storage\StorageDatabaseInterface;
 use Tobento\Service\Database\Processor\ProcessorInterface;
@@ -77,6 +78,11 @@ class DatabaseTest extends TestCase
             ProcessorInterface::class,
             $app->get(ProcessorInterface::class)
         );
+        
+        $this->assertInstanceof(
+            Dumper\DatabaseDumpersInterface::class,
+            $app->get(Dumper\DatabaseDumpersInterface::class)
+        );
     }
     
     public function testDefaultDatabases()
@@ -116,5 +122,29 @@ class DatabaseTest extends TestCase
             StorageDatabaseInterface::class,
             $app->get(DatabasesInterface::class)->get('file')
         );
+    }
+    
+    public function testDatabaseDumpers()
+    {
+        $app = $this->createApp();
+        $app->boot(Database::class);
+        $app->booting();
+
+        $dumpers = $app->get(Dumper\DatabaseDumpersInterface::class);
+
+        // names from database.php config
+        $this->assertSame(['mysql'], $dumpers->names());
+
+        // dumper resolves lazily
+        $dumper = $dumpers->get('mysql');
+        $this->assertInstanceOf(Dumper\MySqlDatabaseDumper::class, $dumper);
+
+        // has method
+        $this->assertTrue($dumpers->has('mysql'));
+        $this->assertFalse($dumpers->has('unknown'));
+
+        // unknown dumper throws
+        $this->expectException(Dumper\DatabaseDumperNotFoundException::class);
+        $dumpers->get('unknown');
     }
 }
